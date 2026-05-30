@@ -2138,6 +2138,12 @@ function buildFeatures() {
 
 // ===== EXERCISE ENGINE =====
 function openMod(m) {
+  // Security check — tsy afaka misokatra raha tsy Premium na tsy Free
+  if (!m.free && !isPremium) {
+    const pm = document.getElementById('prem-modal');
+    if(pm) pm.style.display='flex';
+    return;
+  }
   curMod = m; curStep = 0; quizDone = false;
   safeSet('ex-title', m.em + ' ' + m.nm);
   safeSet('ex-xp', '+' + m.xp + ' XP');
