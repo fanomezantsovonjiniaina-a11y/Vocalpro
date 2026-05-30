@@ -453,16 +453,17 @@ try {
   if(typeof firebase !== 'undefined') {
     firebase.initializeApp(firebaseConfig);
     auth = firebase.auth();
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
     db = firebase.firestore();
     auth.onAuthStateChanged(function(user) {
       if(user) {
         window._vp_name = user.displayName || user.email.split("@")[0];
-        // Save user to Firestore & check isPremium
         db.collection('users').doc(user.uid).get().then(function(doc) {
           if(doc.exists && doc.data().isPremium === true) {
             isPremium = true;
+            MODS.forEach(function(m) { m.free = true; });
+            buildGrid();
           }
-          // Save/update user data
           db.collection('users').doc(user.uid).set({
             email: user.email,
             name: user.displayName || user.email.split("@")[0],
@@ -568,7 +569,7 @@ document.addEventListener('DOMContentLoaded', function() {
       </button>
 
       <!-- Invité -->
-      <button onclick="guestLogin()" style="width:100%;padding:11px;background:transparent;color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.1);border-radius:13px;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer">👤 Continuer sans compte</button>
+      
     </div>
   </div>
 </div>
@@ -737,7 +738,7 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
   </div>
   <div style="padding:0 16px">
-    <button style="width:100%;padding:15px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border:none;border-radius:var(--r2);font-family:'Outfit',sans-serif;font-size:15px;font-weight:900;cursor:pointer;margin-bottom:8px;box-shadow:0 4px 18px rgba(255,71,87,.3)" onclick="navTo('prem',1)">👑 Passer à Premium — 20 000 Ar</button>
+    <button style="width:100%;padding:15px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border:none;border-radius:var(--r2);font-family:'Outfit',sans-serif;font-size:15px;font-weight:900;cursor:pointer;margin-bottom:8px;box-shadow:0 4px 18px rgba(255,71,87,.3)" onclick="navTo('prem',1)">👑 Passer à Premium — 10 000 Ar</button>
     <button style="width:100%;padding:11px;background:transparent;color:var(--text2);border:1px solid var(--brd);border-radius:var(--r2);font-family:'Outfit',sans-serif;font-size:13px;cursor:pointer;margin-bottom:14px" onclick="navTo('settings',4)">⚙️ Paramètres</button>
   </div>
 </div>
@@ -747,18 +748,20 @@ document.addEventListener('DOMContentLoaded', function() {
   <div style="background:linear-gradient(135deg,#160430,#0a1a40);padding:24px 16px 20px;text-align:center;position:relative;overflow:hidden">
     <div style="font-size:46px;margin-bottom:12px;animation:crownPulse 2s ease infinite">👑</div>
     <div style="font-family:'Playfair Display',serif;font-size:30px;font-weight:800;margin-bottom:7px">Premium VocalPro</div>
-    <div style="font-size:13px;color:var(--text2);line-height:1.65;max-width:320px;margin:0 auto">Accès à vie — Paiement unique de 20 000 Ar</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.65;max-width:320px;margin:0 auto">Accès à vie — Paiement unique de 10 000 Ar</div>
   </div>
   <div style="display:flex;gap:10px;padding:16px">
     
     <div style="width:100%;background:var(--card);border:2px solid var(--a1);border-radius:var(--r);padding:20px 16px;text-align:center;position:relative;box-shadow:0 0 25px rgba(255,71,87,.15)">
       <div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;font-size:10px;font-weight:800;padding:3px 13px;border-radius:11px;white-space:nowrap">⭐ Recommandé</div>
       <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:8px">Premium</div>
-      <div style="font-size:26px;font-weight:900">20 000 Ar</div>
+      <div style="font-size:26px;font-weight:900">10 000 Ar</div>
       <div style="font-size:11px;color:var(--text2);margin-bottom:11px">/ unique</div>
       <div style="font-size:11px;color:var(--text2);line-height:2;margin-bottom:13px">98 modules<br>Vidéos HD<br>Challenges exclusifs<br>Badges Premium<br>Sans pub</div>
       <div style="display:flex;flex-direction:column;gap:7px">
         <button style="width:100%;padding:11px;border-radius:20px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;box-shadow:0 4px 14px rgba(37,211,102,.3)" onclick="openWA()">📲 Orange Money / MVola</button>
+
+        <button style="width:100%;padding:11px;border-radius:20px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#003087,#009cde);color:#fff;border:none;box-shadow:0 4px 14px rgba(0,48,135,.3)" onclick="window.open('https://www.paypal.me/tandancefashion/2.5','_blank')">💳 Payer via PayPal (~2.5€)</button>
 
         <button style="width:100%;padding:11px;border-radius:20px;font-family:'Outfit',sans-serif;font-size:11px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#ff6b35,#ff4757);color:#fff;border:none;box-shadow:0 4px 14px rgba(255,71,87,.3)" onclick="openForm()">📋 Envoyer preuve de paiement</button>
       </div>
@@ -768,6 +771,19 @@ document.addEventListener('DOMContentLoaded', function() {
     <div style="font-size:38px;margin-bottom:8px">🎉</div>
     <div style="font-size:15px;font-weight:800;color:var(--b1)">Premium activé !</div>
     <div id="cs-sub-txt" style="font-size:12px;color:var(--text2);margin-top:4px">Tous les modules débloqués</div>
+  </div>
+  <div id="code-section" style="margin:0 16px 16px;background:linear-gradient(135deg,rgba(255,71,87,.07),rgba(255,107,53,.04));border:1px solid rgba(255,71,87,.18);border-radius:var(--r);padding:18px">
+    <div style="font-size:14px;font-weight:800;margin-bottom:5px">🔑 Entrez votre code Premium</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.75">
+  Après votre paiement :<br>
+  <span style="color:var(--b1);font-weight:800">① Envoyez la preuve</span> via WhatsApp ou formulaire<br>
+  <span style="color:var(--gold);font-weight:800">② Recevez votre code</span> par WhatsApp après vérification<br>
+  <span style="color:var(--a1);font-weight:800">③ Entrez le code</span> ci-dessous et appuyez Activer
+</div>
+    <div style="display:flex;gap:8px">
+      <input id="code-inp" style="flex:1;background:var(--bg3);border:1px solid var(--brd2);border-radius:var(--r2);padding:13px 15px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;color:var(--text);outline:none;letter-spacing:1px" placeholder="Entrez votre code" oninput="this.value=this.value.toUpperCase()">
+      <button style="padding:13px 18px;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;border:none;border-radius:var(--r2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:800;cursor:pointer" onclick="activateCode()">Activer</button>
+    </div>
   </div>
   <div style="padding:0 16px" id="feat-list"></div>
 </div>
@@ -809,7 +825,7 @@ const aiHist = [];
 // ===== MODULES (16 total: 3 free + 13 premium) =====
 const MODS = [
   // ---- FREE ----
-  {id:0, nm:"Échauffement I — Respiration", em:"🌡️", col:"#36d7b7", xp:20, free:false, done:false, cat:"warmup", steps:[
+  {id:0, nm:"Échauffement I — Respiration", em:"🌡️", col:"#36d7b7", xp:20, free:true, done:false, cat:"warmup", steps:[
     {t:"breath"},
     {t:"piano_ex", nm:"Piano suit — DO MI SOL", desc:"Le piano joue la mélodie — chantez chaque note immédiatement !", sequence:["DO","MI","SOL","MI","DO"], tempo:900},
     {t:"scales"},
@@ -818,7 +834,7 @@ const MODS = [
     {t:"video", nm:"Échauffement vocal pro", url:"https://youtu.be/Xxedcl77oK4"},
     {t:"done"}
   ]},
-  {id:1, nm:"Respiration & Souffle", em:"💨", col:"#74b9ff", xp:25, free:false, done:false, cat:"warmup", steps:[
+  {id:1, nm:"Respiration & Souffle", em:"💨", col:"#74b9ff", xp:25, free:true, done:false, cat:"warmup", steps:[
     {t:"breath"},
     {t:"tech", nm:"Respiration costale", em:"💨",
       desc:"La respiration costale utilise le diaphragme pour maximiser le souffle. C'est la technique de base de tout chanteur professionnel.",
@@ -829,7 +845,7 @@ const MODS = [
     {t:"quiz", q:"Quelle partie du corps actionne la respiration diaphragmatique ?", opts:["Les épaules","Le diaphragme","La gorge"], ok:1},
     {t:"done"}
   ]},
-  {id:2, nm:"Projection vocale", em:"📢", col:"#ff5e62", xp:30, free:false, done:false, cat:"technique", steps:[
+  {id:2, nm:"Projection vocale", em:"📢", col:"#ff5e62", xp:30, free:true, done:false, cat:"technique", steps:[
     {t:"breath"},
     {t:"tech", nm:"Projection depuis le diaphragme", em:"📢",
       desc:"La projection permet d'être entendu sans forcer la gorge. Elle vient du diaphragme — jamais du cou ou de la gorge.",
@@ -1768,11 +1784,10 @@ function getNextLevel() {
 }
 
 function isModUnlocked(modIndex) {
-  const cur = getCurrentLevel();
-  // Free modules always unlocked
   if (MODS[modIndex] && MODS[modIndex].free) return true;
-  // Premium AND level check
-  return modIndex < cur.unlock && isPremium;
+  if (!isPremium) return false;
+  const cur = getCurrentLevel();
+  return modIndex < cur.unlock;
 }
 
 function checkChallenges() {
@@ -2066,7 +2081,7 @@ function buildGrid() {
 
     // Determine lock state
     const isPremLocked = !m.free && !isPremium;
-    const isLevelLocked = !m.free && isPremium && globalIdx >= cur.unlock;
+    const isLevelLocked = m.free ? false : isPremium && globalIdx >= cur.unlock;
     const xpNeeded = isLevelLocked ? (LEVELS.find(l => l.unlock > globalIdx)?.minXP || 999) : 0;
 
     let overlay = '';
@@ -2857,7 +2872,7 @@ function openWA() {
 }
 function sendWA() {
   const msg = encodeURIComponent(
-    "Bonjour ! Je souhaite m'abonner à VocalPro Premium (20 000 Ar).\n\n" +
+    "Bonjour ! Je souhaite m'abonner à VocalPro Premium (10 000 Ar).\n\n" +
     "Mon numéro de transaction Mobile Money : [VOTRE N° ICI]\n\n" +
     "Merci d'activer mon accès Premium. 🎙️"
   );
@@ -2922,7 +2937,7 @@ Voici votre code d'accès pour ${month} ${year} :
 Votre abonnement VocalPro Premium expire le ${lastDay} ${month} ${year}.
 
 Pour renouveler :
-💚 Envoyez *20 000 Ar* via Orange Money ou MVola
+💚 Envoyez *10 000 Ar* via Orange Money ou MVola
 📲 Répondez à ce message avec votre numéro de transaction
 
 Vous recevrez votre nouveau code pour ${nextMonth} immédiatement ! 🎙️`,
@@ -2942,7 +2957,7 @@ Continuez à pratiquer chaque jour — vous progressez ! 🌟`,
 Votre accès VocalPro Premium a expiré.
 
 Pour continuer :
-💚 Envoyez *20 000 Ar* via Orange Money/MVola
+💚 Envoyez *10 000 Ar* via Orange Money/MVola
 📲 Répondez avec votre numéro de transaction
 🔑 Recevez votre code immédiatement !
 
@@ -3025,11 +3040,12 @@ function enterApp(){
   (function(){const _e=document.getElementById('login');if(_e)_e.classList.remove('active');})();
   (function(){const _e=document.getElementById('home');if(_e)_e.classList.add('active');})();
   const _bnav=document.getElementById('bnav');if(_bnav){_bnav.style.display='flex';_bnav.style.flexDirection='row';}
-  // Update hero name
   const hn = document.getElementById('hero-name');
   if(hn) hn.innerHTML = userName + ' <span style="color:var(--a1)">🎙️</span>';
   const av = document.getElementById('av-chip');
   if(av) av.textContent = userName.charAt(0).toUpperCase();
+  // Only unlock modules if Premium
+  if(isPremium) { MODS.forEach(function(m){ m.free = true; }); }
   buildAll();
 }
 
@@ -3120,7 +3136,7 @@ let isPremium = false;
 // Format: VOCAL + secret + MOIS + ANNEE
 // Le secret "8383" est connu de vous seul
 function getMonthlyCode() {
-  return 'VOCALPRO83';
+  return 'VONJY33';
 }
 
 // Affiche le accès à vie/année d'expiration
@@ -3139,13 +3155,6 @@ function activateCode() {
 
   if (val === validCode) {
     isPremium = true;
-    // Save isPremium to Firestore
-    if(db && auth && auth.currentUser) {
-      db.collection('users').doc(auth.currentUser.uid).set({
-        isPremium: true,
-        premiumActivatedAt: new Date()
-      }, { merge: true });
-    }
     // Show success with expiry date
     const successBox = document.getElementById('code-success-box');
     successBox.style.display = 'block';
@@ -3185,7 +3194,7 @@ function closeWAModal() {
 }
 function sendWhatsApp() {
   const msg = encodeURIComponent(
-    "Bonjour ! Je souhaite m'abonner à VocalPro Premium (20 000 Ar).\n\n" +
+    "Bonjour ! Je souhaite m'abonner à VocalPro Premium (10 000 Ar).\n\n" +
     "Voici mon numéro de transaction Mobile Money : [VOTRE N° ICI]\n\n" +
     "Merci de bien vouloir activer mon accès Premium. 🎙️"
   );
@@ -3225,7 +3234,7 @@ function sendWhatsApp() {
 <div id="prem-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;display:none;align-items:flex-end;justify-content:center">
   <div style="background:#0a0c1a;border:1px solid rgba(255,255,255,.14);border-radius:20px 20px 0 0;padding:24px 18px 34px;width:100%;max-width:480px">
     <h3 style="font-size:17px;font-weight:800;margin-bottom:6px">Module Premium 👑</h3>
-    <p style="font-size:13px;color:#8a87b0;margin-bottom:18px;line-height:1.65">Ce module est réservé aux abonnés Premium. Débloquez tout pour seulement 20 000 Ar.</p>
+    <p style="font-size:13px;color:#8a87b0;margin-bottom:18px;line-height:1.65">Ce module est réservé aux abonnés Premium. Débloquez tout pour seulement 10 000 Ar.</p>
     <div style="display:flex;gap:9px">
       <button style="flex:1;padding:12px;background:#131528;border:1px solid rgba(255,255,255,.06);border-radius:13px;color:#8a87b0;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer" onclick="closeModal('prem-modal')">Plus tard</button>
       <button style="flex:1;padding:12px;background:linear-gradient(135deg,#ff4757,#ff6b35);border:none;border-radius:13px;color:#fff;font-family:'Outfit',sans-serif;font-size:14px;font-weight:800;cursor:pointer" onclick="closeModal('prem-modal');navTo('prem',1);">Voir Premium →</button>
@@ -3239,7 +3248,7 @@ function sendWhatsApp() {
     <div style="font-size:18px;font-weight:900;margin-bottom:5px">📲 S'abonner Premium</div>
     <div style="font-size:12px;color:#8a87b0;margin-bottom:16px;line-height:1.65">Payez via <b style="color:#25d366">Orange Money</b> ou <b style="color:#e91e8c">MVola</b></div>
     <div style="background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.2);border-radius:13px;padding:14px;text-align:center;margin-bottom:12px">
-      <div style="font-size:28px;font-weight:900;color:#25d366">20 000 Ar / unique</div>
+      <div style="font-size:28px;font-weight:900;color:#25d366">10 000 Ar / unique</div>
       <div style="font-size:11px;color:#8a87b0;margin-top:3px">Accès illimité à tous les modules</div>
     </div>
     <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:14px;margin-bottom:14px">
@@ -3265,7 +3274,7 @@ function sendWhatsApp() {
     </div>
     <div style="background:rgba(255,211,42,.08);border:1px solid rgba(255,211,42,.2);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:12px;line-height:1.7;color:var(--text2)">
       📋 <b style="color:var(--gold)">Étapes :</b><br>
-      1️⃣ Payez 20 000 Ar sur le numéro ci-dessus<br>
+      1️⃣ Payez 10 000 Ar sur le numéro ci-dessus<br>
       2️⃣ Envoyez la preuve de paiement<br>
       3️⃣ Recevez votre code d'activation après <b style="color:var(--b1)">vérification</b><br>
       4️⃣ Entrez le code dans l'app → <b style="color:var(--a1)">Accès à vie !</b>
